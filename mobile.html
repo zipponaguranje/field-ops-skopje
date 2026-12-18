@@ -1,56 +1,33 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#101820">
-<title>Field Ops — Skopje | Mobile</title>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#101820"><title>Field Ops — Skopje | Mobile</title>
 <style>
-:root{color-scheme:dark;--gold:#d4bd87;--panel:#17242c;--line:#52656b}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#081117;color:#eef2ed;font:14px Inter,system-ui,Arial}
-body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-header{height:48px;flex:0 0 48px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#111e26;border-bottom:1px solid #52656b;z-index:2}
-.brand{font-weight:900;letter-spacing:.13em;color:var(--gold);font-size:12px}.actions{display:flex;gap:7px}
-button{font:700 11px inherit;color:#f4e3ba;background:#263a42;border:1px solid #758477;border-radius:7px;padding:8px 10px;touch-action: manipulation}
-#stage{position:relative;flex:1;min-height:0;background:#000}
-iframe{display:block;width:100%;height:100%;border:0;background:#101820}
-#touch{position:absolute;inset:auto 0 10px;display:flex;justify-content:space-between;align-items:end;padding:0 12px;pointer-events:none;z-index:3}
-.cluster{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,46px);gap:5px;pointer-events:auto}
-.cluster button,.actions-pad button{min-width:46px;min-height:44px;background:#101c25d9;border:1px solid #d4bd8799;backdrop-filter:blur(6px);font-size:12px}
+:root{color-scheme:dark;--gold:#d4bd87}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#081117;color:#eef2ed;font:14px Inter,system-ui,Arial}body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{height:44px;flex:0 0 44px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;background:#111e26;border-bottom:1px solid #52656b;z-index:2}.brand{font-weight:900;letter-spacing:.1em;color:var(--gold);font-size:11px}.actions{display:flex;gap:5px}
+button{font:700 11px system-ui;color:#f4e3ba;background:#263a42;border:1px solid #758477;border-radius:7px;padding:8px;touch-action:none;user-select:none}
+#stage{position:relative;flex:1;min-height:0;background:#000}iframe{display:block;width:100%;height:100%;border:0;background:#101820}
+#touch{position:absolute;inset:auto 0 9px;display:flex;justify-content:space-between;align-items:end;padding:0 10px;pointer-events:none;z-index:3}
+.cluster{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,42px);gap:4px;pointer-events:auto}.cluster button,.actions-pad button{min-width:42px;min-height:40px;background:#101c25e8;border:1px solid #d4bd8799;backdrop-filter:blur(6px);font-size:11px}
 .cluster [data-key="ArrowUp"]{grid-column:2}.cluster [data-key="ArrowLeft"]{grid-column:1;grid-row:2}.cluster [data-key="ArrowDown"]{grid-column:2;grid-row:2}.cluster [data-key="ArrowRight"]{grid-column:3;grid-row:2}
-.actions-pad{display:flex;gap:6px;align-items:end;pointer-events:auto}.actions-pad button{border-radius:50%;width:54px;height:54px;padding:0}
-#hint{position:absolute;left:50%;top:12px;transform:translateX(-50%);padding:7px 10px;background:#07121acc;border:1px solid #758477;border-radius:7px;color:#d7dfdc;font-size:11px;text-align:center;max-width:90%;pointer-events:none;z-index:1}
-@media(orientation:landscape){header{height:38px;flex-basis:38px}.cluster{grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,40px)}.cluster button{min-width:40px;min-height:38px}.actions-pad button{width:48px;height:48px}}
-@media(pointer:fine){#touch{opacity:.55}#touch button:hover{opacity:1}}
-</style>
-</head>
-<body>
+.actions-pad{display:grid;grid-template-columns:repeat(2,48px);gap:5px;align-items:end;pointer-events:auto}.actions-pad button{border-radius:50%;width:48px;height:48px;padding:0}
+#hint{position:absolute;left:50%;top:10px;transform:translateX(-50%);padding:7px 10px;background:#07121acc;border:1px solid #758477;border-radius:7px;color:#d7dfdc;font-size:10px;text-align:center;max-width:92%;pointer-events:none;z-index:1}
+@media(orientation:landscape){header{height:36px;flex-basis:36px}.cluster{grid-template-columns:repeat(3,40px);grid-template-rows:repeat(2,38px)}.cluster button{min-width:38px;min-height:36px}.actions-pad{grid-template-columns:repeat(2,44px)}.actions-pad button{width:44px;height:44px}}
+</style></head><body>
 <header><div class="brand">FIELD OPS / SKOPJE — MOBILE</div><div class="actions"><button id="rotate">ROTATE</button><button id="fullscreen">FULLSCREEN</button><button id="reload">RELOAD</button></div></header>
-<main id="stage">
-<iframe id="game" src="./index.html" title="Field Ops Skopje game" allow="fullscreen; autoplay"></iframe>
-<div id="hint">Touch controls are available below. Landscape is recommended for the battlefield.</div>
-<div id="touch">
-<div class="cluster" aria-label="Movement controls">
-<button data-key="ArrowUp" aria-label="Move up">▲</button><button data-key="ArrowLeft" aria-label="Move left">◀</button><button data-key="ArrowDown" aria-label="Move down">▼</button><button data-key="ArrowRight" aria-label="Move right">▶</button>
-</div>
-<div class="actions-pad" aria-label="Action controls">
-<button data-key=" " aria-label="Primary action">ACT</button><button data-key="e" aria-label="Interact">USE</button>
-</div>
-</div>
-</main>
+<main id="stage"><iframe id="game" src="./index.html" title="Field Ops Skopje game" allow="fullscreen; autoplay"></iframe>
+<div id="hint">Landscape recommended · Move with the pad · Aim by touching the battlefield · ACT fires</div>
+<div id="touch"><div class="cluster" aria-label="Movement">
+<button data-key="ArrowUp">▲</button><button data-key="ArrowLeft">◀</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight">▶</button></div>
+<div class="actions-pad" aria-label="Game actions"><button data-key=" ">FIRE</button><button data-key="f">USE</button><button data-key="q">PERK</button><button data-key="e">CYCLE</button><button data-key="p">PAUSE</button></div></div></main>
 <script>
 const frame=document.getElementById('game');
-function send(key,type){try{const w=frame.contentWindow,d=frame.contentDocument;if(!w||!d)return;const target=d.activeElement&&d.activeElement!==d.body?d.activeElement:d;target.dispatchEvent(new w.KeyboardEvent(type,{key,code:key===' '?'Space':key, bubbles:true,cancelable:true}));d.dispatchEvent(new w.KeyboardEvent(type,{key,code:key===' '?'Space':key,bubbles:true,cancelable:true}));}catch(e){}}
-document.querySelectorAll('[data-key]').forEach(btn=>{
- const key=btn.dataset.key;
- btn.addEventListener('pointerdown',e=>{e.preventDefault();btn.setPointerCapture?.(e.pointerId);send(key,'keydown')});
- const release=e=>{e.preventDefault();send(key,'keyup')};
- btn.addEventListener('pointerup',release);btn.addEventListener('pointercancel',release);btn.addEventListener('lostpointercapture',()=>send(key,'keyup'));
-});
+function send(key,type){try{const w=frame.contentWindow,d=frame.contentDocument;if(!w||!d)return;const ev=new w.KeyboardEvent(type,{key,code:key===' '?'Space':(key.length===1?'Key'+key.toUpperCase():key),bubbles:true,cancelable:true});d.dispatchEvent(ev);if(d.activeElement&&d.activeElement!==d)d.activeElement.dispatchEvent(ev)}catch(e){}}
+document.querySelectorAll('[data-key]').forEach(btn=>{const key=btn.dataset.key;btn.addEventListener('pointerdown',e=>{e.preventDefault();btn.setPointerCapture?.(e.pointerId);send(key,'keydown')});const up=e=>{e.preventDefault();send(key,'keyup')};btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('lostpointercapture',()=>send(key,'keyup'))});
+function bindTouchAim(){try{const d=frame.contentDocument,canvas=d.querySelector('canvas');if(!canvas||canvas.dataset.mobileAim)return;canvas.dataset.mobileAim='1';let last=0;const point=e=>{const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*canvas.width/r.width,y=(e.clientY-r.top)*canvas.height/r.height;return{x,y}};const mouse=(type,e)=>{const p=point(e);canvas.dispatchEvent(new frame.contentWindow.MouseEvent(type,{clientX:e.clientX,clientY:e.clientY,button:0,buttons:type==='mouseup'?0:1,bubbles:true,cancelable:true,view:frame.contentWindow}))};canvas.addEventListener('touchstart',e=>{if(e.touches.length){e.preventDefault();const t=e.touches[0];mouse('mousemove',t);mouse('mousedown',t)}},{passive:false});canvas.addEventListener('touchmove',e=>{if(e.touches.length){e.preventDefault();mouse('mousemove',e.touches[0])}},{passive:false});canvas.addEventListener('touchend',e=>{e.preventDefault();const t=e.changedTouches[0];if(t)mouse('mouseup',t)},{passive:false})}catch(e){}}
+frame.addEventListener('load',()=>{try{frame.contentWindow.focus();bindTouchAim()}catch(e){}});
 document.getElementById('reload').onclick=()=>frame.contentWindow.location.reload();
 document.getElementById('fullscreen').onclick=()=>{const el=document.documentElement;if(!document.fullscreenElement)el.requestFullscreen?.();else document.exitFullscreen?.()};
-document.getElementById('rotate').onclick=()=>screen.orientation?.lock?.('landscape').catch(()=>{});
-let hint=document.getElementById('hint');setTimeout(()=>hint.style.display='none',7000);
-frame.addEventListener('load',()=>{try{frame.contentWindow.focus()}catch(e){}});
-</script>
-</body></html>
+document.getElementById('rotate').onclick=()=>{if(screen.orientation?.lock)screen.orientation.lock('landscape').catch(()=>{})};
+setTimeout(()=>document.getElementById('hint').style.display='none',9000);
+</script></body></html>
