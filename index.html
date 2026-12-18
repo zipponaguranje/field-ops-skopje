@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101a22">
+<title>Field Ops — Skopje Campaign</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#101820;color:#eef2ed;font-family:Inter,Segoe UI,Arial,sans-serif}body{display:grid;place-items:center;min-height:100vh;padding:24px}.load{width:min(560px,100%);padding:32px;border:1px solid #6e8b7b66;border-radius:14px;background:linear-gradient(145deg,#1c2a32,#111b22);box-shadow:0 24px 80px #0009;text-align:center}.mark{font-size:12px;letter-spacing:.2em;color:#d4bd87;font-weight:800}.title{font-size:clamp(28px,6vw,42px);font-weight:900;margin:12px 0}.text{color:#b4c0c6;line-height:1.55}.bar{height:5px;border-radius:9px;overflow:hidden;background:#31414a;margin:22px 0 12px}.bar:after{content:"";display:block;height:100%;width:35%;background:#d4bd87;animation:load 1.2s ease-in-out infinite alternate}@keyframes load{from{transform:translateX(-20%)}to{transform:translateX(210%)}}.error{color:#ffb5a8}.retry{border:1px solid #d4bd87;background:#263a42;color:#f4e3ba;border-radius:7px;padding:10px 16px;font-weight:700;cursor:pointer;margin-top:12px;display:none}
+</style>
+</head>
+<body>
+<main class="load" id="loading">
+<div class="mark">SKOPJE CAMPAIGN</div><div class="title">FIELD OPS</div>
+<div class="text" id="message">Preparing the battlefield…</div><div class="bar" id="bar"></div>
+<button class="retry" id="retry" onclick="location.reload()">RETRY</button>
+</main>
+<script>
+(async()=>{
+ const files=["part-01.b64","part-02.b64","part-03.b64","part-04.b64","part-05.b64","part-06.b64","part-06b.b64","part-06c.b64","part-06cc.b64","part-06d.b64","part-06e.b64","part-07.b64","part-08.b64"];
+ const base="https://raw.githubusercontent.com/zipponaguranje/field-ops-skopje/main/assets/field-ops-html/";
+ const message=document.getElementById("message");
+ try{
+  const responses=await Promise.all(files.map(name=>fetch(base+name,{cache:"no-store"})));
+  const failed=responses.findIndex(response=>!response.ok);
+  if(failed!==-1)throw new Error("Could not load game data segment "+(failed+1)+" (HTTP "+responses[failed].status+").");
+  const encoded=(await Promise.all(responses.map(response=>response.text()))).join("").replace(/\s/g,"");
+  const binary=atob(encoded),bytes=new Uint8Array(binary.length);
+  for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+  if(typeof DecompressionStream==="undefined")throw new Error("This browser does not support compressed game loading. Please use a current version of Chrome or Edge.");
+  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+  const html=await new Response(stream).text();
+  if(!html.includes("<title>Field Ops")||!html.includes("<canvas"))throw new Error("The downloaded game data did not pass its integrity check.");
+  document.open();document.write(html);document.close();
+ }catch(error){
+  message.textContent=error.message||"The game could not be loaded.";
+  message.classList.add("error");document.getElementById("bar").style.display="none";document.getElementById("retry").style.display="inline-block";
+ }
+})();
+</script>
+</body>
+</html>
