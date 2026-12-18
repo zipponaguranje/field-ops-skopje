@@ -2,6 +2,13 @@
 
 A top-down arcade survival game set across five stylised Skopje-inspired locations. The public site is served from `index.html`; it loads the self-contained game payload from this public repository and reconstructs it in-browser. No external images, sound files, CDNs, or backend services are required.
 
+## Play
+
+- **Desktop:** https://zipponaguranje.github.io/field-ops-skopje/
+- **Mobile version:** https://zipponaguranje.github.io/field-ops-skopje/mobile.html
+
+The mobile page is a separate touch-oriented launcher for the same campaign and save data. It is designed for phones, supports portrait and landscape layouts, and recommends landscape for the battlefield.
+
 ## Run locally
 
 Open `field_ops_skopje_campaign_v9.html` if you have downloaded the standalone game separately. The repository's root `index.html` is a web loader and must be served from a web host to retrieve the public game data. For GitHub Pages, follow the setup below.
@@ -9,12 +16,14 @@ Open `field_ops_skopje_campaign_v9.html` if you have downloaded the standalone g
 ## Controls
 
 - **WASD / Arrow keys** — move
-- **Mouse** — aim
-- **Left click / Space** — fire
-- **F** — interact with a nearby supply cache or sector device
-- **Q** — activate the selected perk
-- **E** — cycle unlocked perks
-- **P** — pause / resume
+- **Mouse / touch the battlefield** — aim
+- **Left click / Space / FIRE** — fire
+- **F / USE** — interact with a nearby supply cache or sector device
+- **Q / PERK** — activate the selected perk
+- **E / CYCLE** — cycle unlocked perks
+- **P / PAUSE** — pause / resume
+
+On mobile, use the on-screen directional pad and action buttons. Landscape orientation is recommended. Touch aim is routed to the game canvas; device/browser behavior can vary, so test on the target phone.
 
 ## Interactive environment
 
@@ -45,8 +54,6 @@ Operator upgrades, level, XP, and perk unlocks are saved in the current browser'
 1. Open this repository's **Settings → Pages**.
 2. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
 3. Set **Branch** to `main` and folder to `/(root)`, then click **Save**.
-4. GitHub Pages publishes the root `index.html`. The loader retrieves the compressed game data from the public repository and starts the game in-browser.
-
-After publishing, share: https://zipponaguranje.github.io/field-ops-skopje/
+4. GitHub Pages publishes the root `index.html` and the additional `mobile.html` entry point.
 
 The game data is split into checksum-verified chunks under `assets/field-ops-html/` so repository API transfers remain reliable. The root loader joins and decompresses them automatically.
