@@ -1,0 +1,43 @@
+name: Deploy Field Ops to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Verify site entry points and game data
+        run: |
+          test -f index.html
+          test -f mobile.html
+          test -f .nojekyll
+          for f in part-01.b64 part-02.b64 part-03.b64 part-04.b64 part-05.b64 part-06.b64 part-06b.b64 part-06c.b64 part-06cc.b64 part-06d.b64 part-06e.b64 part-07.b64 part-08.b64; do
+            test -s "assets/field-ops-html/$f"
+          done
+          echo "Both entry points and all 13 game data chunks are present."
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
