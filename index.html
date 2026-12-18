@@ -11,31 +11,42 @@
 </head>
 <body>
 <main class="load" id="loading">
-<div class="mark">SKOPJE CAMPAIGN</div><div class="title">FIELD OPS</div>
-<div class="text" id="message">Preparing the battlefield…</div><div class="bar" id="bar"></div>
-<button class="retry" id="retry" onclick="location.reload()">RETRY</button>
+  <div class="mark">SKOPJE CAMPAIGN</div>
+  <div class="title">FIELD OPS</div>
+  <div class="text" id="message">Preparing the battlefield…</div>
+  <div class="bar" id="bar"></div>
+  <button class="retry" id="retry" onclick="location.reload()">RETRY</button>
 </main>
 <script>
 (async()=>{
- const files=["part-01.b64","part-02.b64","part-03.b64","part-04.b64","part-05.b64","part-06.b64","part-06b.b64","part-06c.b64","part-06cc.b64","part-06d.b64","part-06e.b64","part-07.b64","part-08.b64"];
- const base="https://raw.githubusercontent.com/zipponaguranje/field-ops-skopje/main/assets/field-ops-html/";
- const message=document.getElementById("message");
- try{
-  const responses=await Promise.all(files.map(name=>fetch(base+name,{cache:"no-store"})));
-  const failed=responses.findIndex(response=>!response.ok);
-  if(failed!==-1)throw new Error("Could not load game data segment "+(failed+1)+" (HTTP "+responses[failed].status+").");
-  const encoded=(await Promise.all(responses.map(response=>response.text()))).join("").replace(/\s/g,"");
-  const binary=atob(encoded),bytes=new Uint8Array(binary.length);
-  for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
-  if(typeof DecompressionStream==="undefined")throw new Error("This browser does not support compressed game loading. Please use a current version of Chrome or Edge.");
-  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
-  const html=await new Response(stream).text();
-  if(!html.includes("<title>Field Ops")||!html.includes("<canvas"))throw new Error("The downloaded game data did not pass its integrity check.");
-  document.open();document.write(html);document.close();
- }catch(error){
-  message.textContent=error.message||"The game could not be loaded.";
-  message.classList.add("error");document.getElementById("bar").style.display="none";document.getElementById("retry").style.display="inline-block";
- }
+  const files=[
+    "part-01.b64","part-02.b64","part-03.b64","part-04.b64","part-05.b64",
+    "part-06.b64","part-06b.b64","part-06c.b64","part-06cc.b64","part-06d.b64","part-06e.b64",
+    "part-07.b64","part-08.b64"
+  ];
+  const base="assets/field-ops-html/";
+  const message=document.getElementById("message");
+  try{
+    const responses=await Promise.all(files.map(name=>fetch(base+name,{cache:"no-store"})));
+    const failed=responses.findIndex(response=>!response.ok);
+    if(failed!==-1) throw new Error("Could not load game data segment "+(failed+1)+" (HTTP "+responses[failed].status+").");
+    const encoded=(await Promise.all(responses.map(response=>response.text()))).join("").replace(/\s/g,"");
+    const binary=atob(encoded);
+    const bytes=new Uint8Array(binary.length);
+    for(let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
+    if(typeof DecompressionStream==="undefined") throw new Error("This browser does not support compressed game loading. Please use a current version of Chrome or Edge.");
+    const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+    const html=await new Response(stream).text();
+    if(!html.includes("<title>Field Ops")||!html.includes("<canvas")) throw new Error("The downloaded game data did not pass its integrity check.");
+    document.open();
+    document.write(html);
+    document.close();
+  }catch(error){
+    message.textContent=error.message||"The game could not be loaded.";
+    message.classList.add("error");
+    document.getElementById("bar").style.display="none";
+    document.getElementById("retry").style.display="inline-block";
+  }
 })();
 </script>
 </body>
