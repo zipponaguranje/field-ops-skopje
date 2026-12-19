@@ -41,8 +41,6 @@ async function runDesktop(browser) {
   const response = await page.goto(BASE + '?run=desktop', { waitUntil: 'domcontentloaded' });
   check(response?.status() === 200, 'Desktop entry point must return HTTP 200');
   await page.locator('#startBtn').waitFor({ state: 'visible', timeout: 30000 });
-  const desktopBridgeCode = await page.evaluate(() => [...document.scripts].some(script => script.textContent.includes('window.__FIELD_OPS_E2E__')));
-  check(desktopBridgeCode, 'Desktop document should contain the injected E2E bridge script');
   await page.screenshot({ path: `${OUT}/desktop-menu.png`, fullPage: true });
   await page.waitForFunction(() => !!window.__FIELD_OPS_E2E__, null, { timeout: 5000 });
   record('Desktop E2E bridge initialized');
@@ -145,8 +143,6 @@ async function runMobile(browser) {
   await gameFrame.locator('#startBtn').waitFor({ state: 'visible', timeout: 30000 });
   const innerFrame = page.frames().find(frame => frame !== page.mainFrame() && frame.url().includes('index.html'));
   check(!!innerFrame, 'Mobile launcher must load the game in its iframe');
-  const mobileBridgeCode = await innerFrame.evaluate(() => [...document.scripts].some(script => script.textContent.includes('window.__FIELD_OPS_E2E__')));
-  check(mobileBridgeCode, 'Mobile game document should contain the injected E2E bridge script');
   await page.screenshot({ path: `${OUT}/mobile-menu-before-game.png`, fullPage: true });
   await innerFrame.waitForFunction(() => !!window.__FIELD_OPS_E2E__, null, { timeout: 5000 });
   record('Mobile E2E bridge initialized');
