@@ -223,6 +223,30 @@ VISUAL_JS = r"""
 })();
 """
 
+TEST_BRIDGE_JS = r"""
+/* FIELD OPS E2E TEST BRIDGE — only enabled for explicit ?e2e=1 test sessions */
+if(new URLSearchParams(window.location.search).get('e2e')==='1'){
+  window.__FIELD_OPS_E2E__={
+    snapshot(){
+      return {
+        state,wave,score,kills,health,
+        player:player?{x:player.x,y:player.y,angle:player.angle}:null,
+        shotsFired,enemies:foes.length,remaining:spawnLeft,
+        sectorIndex:levelIndex,sector:currentLevel().short,
+        activeObjects:envObjects.filter(o=>o.active).length,
+        perks:progression.perks.length,
+        canvas:{width:canvas.width,height:canvas.height}
+      };
+    },
+    selectSector(index){
+      if(!Number.isInteger(index)||index<0||index>=LEVELS.length)throw new RangeError('Invalid sector index');
+      wave=index+1;setLevelMap();updateHUD();updateCoords();
+      return this.snapshot();
+    }
+  };
+}
+"""
+
 def patch_html(source: str) -> str:
     if "FIELD OPS MOBILE COMMAND HUD" not in source:
         match = re.search(r"</style\s*>", source, re.I)
@@ -253,6 +277,12 @@ def patch_html(source: str) -> str:
             raise RuntimeError("Could not locate the game loop for combat visual pass")
         source = source.replace(anchor, VISUAL_JS + "\n" + anchor, 1)
 
+    if "FIELD OPS E2E TEST BRIDGE" not in source:
+        anchor = "function loop(t){"
+        if anchor not in source:
+            raise RuntimeError("Could not locate the game loop for test hooks")
+        source = source.replace(anchor, TEST_BRIDGE_JS + "\\n" + anchor, 1)
+
     return source
 
 
@@ -274,6 +304,8 @@ def main() -> None:
     assert "FIELD OPS MOBILE COMMAND HUD" in check
     assert 'id="mobileControls"' in check
     assert "FIELD OPS MOBILE DUAL-STICK INPUT" in check
+    assert "FIELD OPS COMBAT VISUAL PASS" in check
+    assert "FIELD OPS E2E TEST BRIDGE" in check
     print(f"Mobile game build verified: {len(patched)} HTML chars; {len(rebuilt)} base64 chars; {len(PARTS)} chunks")
 
 
