@@ -38,10 +38,8 @@
     const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
     const html=await new Response(stream).text();
     if(!html.includes("<title>Field Ops")||!html.includes("<canvas")) throw new Error("The downloaded game data did not pass its integrity check.");
-    const testMode=new URLSearchParams(location.search).get("e2e")==="1";
-    const renderedHtml=testMode?html.replace("<head>","<head><meta name=\"field-ops-e2e\" content=\"1\">"):html;
     document.open();
-    document.write(renderedHtml);
+    document.write(html);
     document.close();
   }catch(error){
     message.textContent=error.message||"The game could not be loaded.";
