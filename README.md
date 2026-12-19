@@ -16,14 +16,14 @@ Open `field_ops_skopje_campaign_v9.html` if you have downloaded the standalone g
 ## Controls
 
 - **WASD / Arrow keys** — move
-- **Mouse / touch the battlefield** — aim
-- **Left click / Space / FIRE** — fire
-- **F / USE** — interact with a nearby supply cache or sector device
-- **Q / PERK** — activate the selected perk
-- **E / CYCLE** — cycle unlocked perks
-- **P / PAUSE** — pause / resume
+- **Mouse** — aim
+- **Left click / Space** — fire
+- **F** — interact with a nearby supply cache or sector device
+- **Q** — activate the selected perk
+- **E** — cycle unlocked perks
+- **P** — pause / resume
 
-On mobile, use the left virtual joystick to move. Hold and drag the right AIM + FIRE pad to aim and shoot. USE interacts with nearby field objects, PERK activates the selected perk, and SWAP cycles perks. Landscape orientation is required for the mobile battlefield.
+On mobile, the left virtual joystick moves the operator; hold and drag the right **AIM + FIRE** pad to aim and shoot. The **USE**, **PERK**, and **SWAP** buttons trigger the corresponding actions. Landscape orientation is required for the mobile battlefield.
 
 ## Interactive environment
 
@@ -48,6 +48,12 @@ Maps are stylised, not to scale. Opposing units are fictional arcade enemies and
 ## Progression and audio
 
 Operator upgrades, level, XP, and perk unlocks are saved in the current browser's local storage and do not automatically sync between devices. The menu and gameplay have separate original synthesised themes. Audio starts after the first user gesture because browsers restrict autoplay.
+
+## Automated browser checks
+
+Every GitHub Pages deployment runs a Chromium Playwright suite for desktop and touch-enabled mobile layouts. It checks page and asset HTTP responses, compressed payload integrity, game startup, wave spawning, keyboard and touch movement, firing, pause/resume, audio toggles, fullscreen, all five sectors and their field devices, terrain modifiers, supply-cache interaction, crate destruction and fuel-drum detonation. It also checks the portrait rotation prompt, landscape HUD, virtual joystick and touch aim/fire controls, and horizontal overflow.
+
+The mobile suite uses a touch-enabled Chromium device emulation; it is not a physical test on a specific Android handset. Test screenshots are uploaded as artifacts to the corresponding [GitHub Actions run](https://github.com/zipponaguranje/field-ops-skopje/actions).
 
 ## Publish the public game with GitHub Pages
 
