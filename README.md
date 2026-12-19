@@ -7,7 +7,7 @@ A top-down arcade survival game set across five stylised Skopje-inspired locatio
 - **Desktop:** https://zipponaguranje.github.io/field-ops-skopje/
 - **Mobile version:** https://zipponaguranje.github.io/field-ops-skopje/mobile.html
 
-The mobile page is a separate touch-oriented launcher for the same campaign and save data. It is designed for phones, supports portrait and landscape layouts, and recommends landscape for the battlefield.
+The mobile page is a separate touch-oriented launcher for the same campaign and save data. It asks portrait users to rotate to landscape before deployment. In landscape, the HUD is compact, the side panels and footer are removed, and the battlefield fills the available screen.
 
 ## Run locally
 
@@ -23,7 +23,7 @@ Open `field_ops_skopje_campaign_v9.html` if you have downloaded the standalone g
 - **E / CYCLE** — cycle unlocked perks
 - **P / PAUSE** — pause / resume
 
-On mobile, use the on-screen directional pad and action buttons. Landscape orientation is recommended. Touch aim is routed to the game canvas; device/browser behavior can vary, so test on the target phone.
+On mobile, use the left virtual joystick to move. Hold and drag the right AIM + FIRE pad to aim and shoot. USE interacts with nearby field objects, PERK activates the selected perk, and SWAP cycles perks. Landscape orientation is required for the mobile battlefield.
 
 ## Interactive environment
 
@@ -52,8 +52,8 @@ Operator upgrades, level, XP, and perk unlocks are saved in the current browser'
 ## Publish the public game with GitHub Pages
 
 1. Open this repository's **Settings → Pages**.
-2. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
-3. Set **Branch** to `main` and folder to `/(root)`, then click **Save**.
-4. GitHub Pages publishes the root `index.html` and the additional `mobile.html` entry point.
+2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+3. The `Deploy Field Ops to GitHub Pages` workflow runs on pushes to `main` and on manual dispatch.
+4. The workflow rebuilds the compressed game payload with the responsive mobile HUD and touch controls, publishes both entry points, then checks that the live pages and all 13 game-data chunks return HTTP 200.
 
-The game data is split into checksum-verified chunks under `assets/field-ops-html/` so repository API transfers remain reliable. The root loader joins and decompresses them automatically.
+The canonical game data remains split into 13 base64 chunks under `assets/field-ops-html/`. The deployment script decodes, patches, recompresses and re-splits the game payload as part of each Pages build.
