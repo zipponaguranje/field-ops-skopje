@@ -238,6 +238,7 @@ window.__FIELD_OPS_E2E__={
         usedObjects:envObjects.filter(o=>o.used).length,
         objectTypes:envObjects.map(o=>o.type),
         enemyCount:foes.length,
+        firstEnemy:foes[0]?{x:foes[0].x,y:foes[0].y,hp:foes[0].hp,type:foes[0].type}:null,
         supplies,
         dropsCount:drops.length,
         message:envMessage,
