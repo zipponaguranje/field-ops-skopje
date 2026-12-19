@@ -225,7 +225,7 @@ VISUAL_JS = r"""
 
 TEST_BRIDGE_JS = r"""
 /* FIELD OPS E2E TEST BRIDGE — only enabled for explicit ?e2e=1 test sessions */
-if(new URLSearchParams(window.location.search).get('e2e')==='1'){
+if(document.querySelector('meta[name="field-ops-e2e"]')?.content==='1'){
   window.__FIELD_OPS_E2E__={
     snapshot(){
       return {
