@@ -23,6 +23,11 @@ p{margin:0 auto;color:var(--muted);font-size:14px;line-height:1.55;max-width:280
 @keyframes turn{0%,20%{transform:rotate(0)}65%,90%{transform:rotate(90deg)}100%{transform:rotate(90deg)}}
 button{margin-top:22px;border:1px solid #d7c28f;background:linear-gradient(180deg,#d9c99f,#b39b68);color:#17201d;font-weight:800;letter-spacing:.1em;padding:13px 20px;border-radius:10px;font-size:11px}
 #hint{position:fixed;z-index:3;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:8px 13px;border:1px solid #d7c28f55;border-radius:99px;background:#081117c9;color:#e9e2ce;font-size:11px;white-space:nowrap;pointer-events:none;opacity:1;transition:opacity .5s}
+#fullscreenStatus{display:none;position:fixed;z-index:8;left:50%;top:calc(12px + env(safe-area-inset-top));width:min(560px,calc(100% - 24px));padding:11px 14px;border:1px solid #d7c28f88;border-radius:10px;background:#081117ed;color:#f2e8d0;text-align:center;font-size:12px;line-height:1.45;box-shadow:0 8px 28px #0008}
+#fullscreenStatus.visible{display:block}
+body.immersive-fallback{height:100dvh;overflow:hidden}
+body.immersive-fallback #game{height:100dvh}
+body.immersive-fallback #hint{opacity:0}
 @media (orientation:portrait){#portrait{display:flex}#hint{display:none}}
 @media (orientation:landscape){#portrait{display:none}}
 </style>
@@ -39,18 +44,105 @@ button{margin-top:22px;border:1px solid #d7c28f;background:linear-gradient(180de
   </div>
 </div>
 <div id="hint">FIELD OPS · SKOPJE CAMPAIGN</div>
+<div id="fullscreenStatus" role="status" aria-live="polite"></div>
 <script>
 const game=document.getElementById('game');
+const fullscreenButton=document.getElementById('fullscreen');
+const fullscreenStatus=document.getElementById('fullscreenStatus');
 const gameUrl=new URL('./index.html?v=__BUILD_VERSION__',location.href);
+
+function isFullscreen(){
+  return !!(document.fullscreenElement||document.webkitFullscreenElement);
+}
+function showFullscreenStatus(message){
+  fullscreenStatus.textContent=message;
+  fullscreenStatus.classList.add('visible');
+}
+function syncFullscreenUI(){
+  const active=isFullscreen();
+  document.body.classList.toggle('immersive-fallback',document.body.classList.contains('immersive-fallback')&&!active);
+  if(fullscreenButton){
+    fullscreenButton.textContent=active?'EXIT FULLSCREEN':
+      document.body.classList.contains('immersive-fallback')?'EXIT EXPANDED VIEW':'ENTER FULLSCREEN';
+  }
+}
+function fullscreenFallback(message){
+  document.body.classList.add('immersive-fallback');
+  showFullscreenStatus(message);
+  syncFullscreenUI();
+  return Promise.resolve(false);
+}
+
+/* Shared by the portrait launcher and the in-game button inside the iframe.
+   This function calls requestFullscreen synchronously in the original tap
+   activation and targets the top-level page, not the nested game document. */
+window.__FIELD_OPS_TOGGLE_FULLSCREEN=function(){
+  if(isFullscreen()){
+    const exit=document.exitFullscreen||document.webkitExitFullscreen;
+    if(typeof exit!=='function'){
+      document.body.classList.remove('immersive-fallback');
+      showFullscreenStatus('This browser cannot exit native fullscreen from the page. Use its Back gesture or browser controls.');
+      syncFullscreenUI();
+      return Promise.resolve(false);
+    }
+    try{
+      const result=exit.call(document);
+      return Promise.resolve(result).then(()=>{
+        document.body.classList.remove('immersive-fallback');
+        fullscreenStatus.classList.remove('visible');
+        syncFullscreenUI();
+        return true;
+      }).catch(()=>fullscreenFallback('The browser did not allow fullscreen to close. Use its Back gesture or browser controls.'));
+    }catch(error){
+      return fullscreenFallback('The browser did not allow fullscreen to close. Use its Back gesture or browser controls.');
+    }
+  }
+
+  if(document.body.classList.contains('immersive-fallback')){
+    document.body.classList.remove('immersive-fallback');
+    fullscreenStatus.classList.remove('visible');
+    syncFullscreenUI();
+    return Promise.resolve(false);
+  }
+
+  const root=document.documentElement;
+  const request=root.requestFullscreen||root.webkitRequestFullscreen;
+  if(typeof request!=='function'){
+    return fullscreenFallback('Native fullscreen is not supported by this browser. Rotate to landscape; for a chrome-free app view, add this game to your Home Screen.');
+  }
+
+  let result;
+  try{
+    // Do not await before invoking the API: mobile browsers require the
+    // request to happen directly within the user's tap activation.
+    result=request.call(root);
+  }catch(error){
+    return fullscreenFallback('The browser blocked fullscreen. Try opening the game from your browser menu or adding it to your Home Screen.');
+  }
+  return Promise.resolve(result).then(()=>{
+    if(!isFullscreen()){
+      return fullscreenFallback('The browser did not enter fullscreen. Rotate to landscape to continue playing.');
+    }
+    document.body.classList.remove('immersive-fallback');
+    fullscreenStatus.classList.remove('visible');
+    syncFullscreenUI();
+    // Orientation locking is only attempted after fullscreen is established.
+    if(screen.orientation&&typeof screen.orientation.lock==='function'){
+      return Promise.resolve(screen.orientation.lock('landscape')).catch(()=>null).then(()=>{syncFullscreenUI();return true;});
+    }
+    return true;
+  }).catch(()=>{
+    return fullscreenFallback('The browser blocked fullscreen. Try opening the game from your browser menu or adding it to your Home Screen.');
+  });
+};
+
+fullscreenButton.addEventListener('click',()=>{window.__FIELD_OPS_TOGGLE_FULLSCREEN();});
+document.addEventListener('fullscreenchange',syncFullscreenUI);
+document.addEventListener('webkitfullscreenchange',syncFullscreenUI);
 game.src=gameUrl.href;
-document.getElementById('fullscreen').addEventListener('click',async()=>{
-  try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();}
-  catch(e){}
-  try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}
-  catch(e){}
-});
 game.addEventListener('load',()=>{try{game.contentWindow.focus()}catch(e){}});
 window.addEventListener('orientationchange',()=>{try{game.contentWindow.dispatchEvent(new Event('resize'))}catch(e){}});
+window.addEventListener('resize',()=>{try{game.contentWindow.dispatchEvent(new Event('resize'))}catch(e){}});
 setTimeout(()=>{const h=document.getElementById('hint');if(h)h.style.opacity='0'},3500);
 </script>
 </body>
