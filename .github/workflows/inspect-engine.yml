@@ -1,6 +1,8 @@
 name: Temporary engine source inspection
 
 on:
+  push:
+    paths: ['.github/workflows/inspect-engine.yml']
   workflow_dispatch:
 
 permissions:
