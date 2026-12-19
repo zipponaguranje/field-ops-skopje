@@ -305,7 +305,7 @@ def patch_html(source: str) -> str:
             raise RuntimeError("Could not locate the game loop for combat visual pass")
         source = source.replace(anchor, VISUAL_JS + "\n" + anchor, 1)
 
-    if "window.__FIELD_OPS_E2E__" not in source:
+    if "FIELD OPS E2E TEST BRIDGE" not in source:
         anchor = "reset();state='menu';"
         if anchor not in source:
             raise RuntimeError("Could not locate game initialization for test hooks")
