@@ -25,11 +25,12 @@ button{margin-top:22px;border:1px solid #d7c28f;background:linear-gradient(180de
 #hint{position:fixed;z-index:3;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:8px 13px;border:1px solid #d7c28f55;border-radius:99px;background:#081117c9;color:#e9e2ce;font-size:11px;white-space:nowrap;pointer-events:none;opacity:1;transition:opacity .5s}
 #fullscreenStatus{display:none;position:fixed;z-index:8;left:50%;top:calc(12px + env(safe-area-inset-top));width:min(560px,calc(100% - 24px));padding:11px 14px;border:1px solid #d7c28f88;border-radius:10px;background:#081117ed;color:#f2e8d0;text-align:center;font-size:12px;line-height:1.45;box-shadow:0 8px 28px #0008}
 #fullscreenStatus.visible{display:block}
+#fullscreenToggle{display:none;position:fixed;z-index:9;top:calc(5px + env(safe-area-inset-top));right:calc(7px + env(safe-area-inset-right));margin:0;padding:7px 9px;border:1px solid #d7c28f;border-radius:7px;background:linear-gradient(180deg,#24343a,#142128);color:#f1e3c3;font-size:9px;font-weight:800;letter-spacing:.07em;box-shadow:0 3px 14px #0007;touch-action:manipulation}
 body.immersive-fallback{height:100dvh;overflow:hidden}
 body.immersive-fallback #game{height:100dvh}
 body.immersive-fallback #hint{opacity:0}
 @media (orientation:portrait){#portrait{display:flex}#hint{display:none}}
-@media (orientation:landscape){#portrait{display:none}}
+@media (orientation:landscape){#portrait{display:none}#fullscreenToggle{display:block}}
 </style>
 </head>
 <body>
@@ -44,10 +45,12 @@ body.immersive-fallback #hint{opacity:0}
   </div>
 </div>
 <div id="hint">FIELD OPS · SKOPJE CAMPAIGN</div>
+<button id="fullscreenToggle" type="button" aria-label="Toggle fullscreen">⛶ FULLSCREEN</button>
 <div id="fullscreenStatus" role="status" aria-live="polite"></div>
 <script>
 const game=document.getElementById('game');
 const fullscreenButton=document.getElementById('fullscreen');
+const fullscreenToggleButton=document.getElementById('fullscreenToggle');
 const fullscreenStatus=document.getElementById('fullscreenStatus');
 const gameUrl=new URL('./index.html?v=__BUILD_VERSION__',location.href);
 
@@ -61,10 +64,11 @@ function showFullscreenStatus(message){
 function syncFullscreenUI(){
   const active=isFullscreen();
   document.body.classList.toggle('immersive-fallback',document.body.classList.contains('immersive-fallback')&&!active);
-  if(fullscreenButton){
-    fullscreenButton.textContent=active?'EXIT FULLSCREEN':
-      document.body.classList.contains('immersive-fallback')?'EXIT EXPANDED VIEW':'ENTER FULLSCREEN';
-  }
+  const label=active?'EXIT FULLSCREEN':
+    document.body.classList.contains('immersive-fallback')?'EXIT EXPANDED VIEW':'ENTER FULLSCREEN';
+  if(fullscreenButton)fullscreenButton.textContent=label;
+  if(fullscreenToggleButton)fullscreenToggleButton.textContent=active?'⛶ EXIT FULLSCREEN':
+    document.body.classList.contains('immersive-fallback')?'⛶ EXIT EXPANDED VIEW':'⛶ FULLSCREEN';
 }
 function fullscreenFallback(message){
   document.body.classList.add('immersive-fallback');
@@ -137,6 +141,7 @@ window.__FIELD_OPS_TOGGLE_FULLSCREEN=function(){
 };
 
 fullscreenButton.addEventListener('click',()=>{window.__FIELD_OPS_TOGGLE_FULLSCREEN();});
+fullscreenToggleButton.addEventListener('click',()=>{window.__FIELD_OPS_TOGGLE_FULLSCREEN();});
 document.addEventListener('fullscreenchange',syncFullscreenUI);
 document.addEventListener('webkitfullscreenchange',syncFullscreenUI);
 game.src=gameUrl.href;
