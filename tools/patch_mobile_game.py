@@ -310,6 +310,30 @@ def patch_html(source: str) -> str:
             raise RuntimeError("Could not locate game initialization for test hooks")
         source = source.replace(anchor, TEST_BRIDGE_JS + "\n" + anchor, 1)
 
+    # When embedded by mobile.html, promote fullscreen to the top-level page.
+    # Requesting fullscreen only on the child iframe can fail or create a
+    # partially fullscreen experience on mobile browsers.
+    old_fullscreen_handler = "$('fullBtn').onclick=()=>{const el=document.documentElement;if(!document.fullscreenElement){const f=el.requestFullscreen||el.webkitRequestFullscreen;if(f){const r=f.call(el);if(r&&r.catch)r.catch(()=>{})}}else{const f=document.exitFullscreen||document.webkitExitFullscreen;if(f)f.call(document)}};"
+    new_fullscreen_handler = """$('fullBtn').onclick=()=>{
+  const parent=window.parent;
+  if(parent!==window && typeof parent.__FIELD_OPS_TOGGLE_FULLSCREEN==='function'){
+    parent.__FIELD_OPS_TOGGLE_FULLSCREEN();
+    return;
+  }
+  const doc=document,el=doc.documentElement;
+  if(doc.fullscreenElement||doc.webkitFullscreenElement){
+    const exit=doc.exitFullscreen||doc.webkitExitFullscreen;
+    if(exit){const result=exit.call(doc);if(result&&result.catch)result.catch(()=>{})}
+    return;
+  }
+  const enter=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(enter){const result=enter.call(el);if(result&&result.catch)result.catch(()=>{})}
+};"""
+    if "parent.__FIELD_OPS_TOGGLE_FULLSCREEN" not in source:
+        if old_fullscreen_handler not in source:
+            raise RuntimeError("Could not locate the original fullscreen button handler")
+        source = source.replace(old_fullscreen_handler, new_fullscreen_handler, 1)
+
     return source
 
 
@@ -344,6 +368,7 @@ def main() -> None:
     assert "FIELD OPS COMBAT VISUAL PASS" in check
     assert "FIELD OPS E2E TEST BRIDGE" in check
     assert "window.__FIELD_OPS_E2E__" in check
+    assert "parent.__FIELD_OPS_TOGGLE_FULLSCREEN" in check
     assert "window.__FIELD_OPS_E2E__" in check
     print(f"Mobile game build verified: {len(patched)} HTML chars; {len(rebuilt)} base64 chars; {len(PARTS)} chunks; version {build_version}")
 
