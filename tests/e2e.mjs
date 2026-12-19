@@ -170,6 +170,7 @@ async function runMobileLandscapeFullscreen(browser) {
   const response = await page.goto(BASE + 'mobile.html?v=' + VERSION + '&run=mobile-fullscreen', { waitUntil: 'domcontentloaded' });
   check(response?.status() === 200, 'Mobile fullscreen page must return HTTP 200');
   await page.locator('#portrait').waitFor({ state: 'hidden', timeout: 10000 });
+  await page.frameLocator('#game').locator('#startBtn').waitFor({ state: 'visible', timeout: 30000 });
   await page.locator('#fullscreenToggle').waitFor({ state: 'visible', timeout: 10000 });
   await page.locator('#fullscreenToggle').click();
   await page.waitForFunction(() => document.fullscreenElement === document.documentElement, null, { timeout: 5000 });
