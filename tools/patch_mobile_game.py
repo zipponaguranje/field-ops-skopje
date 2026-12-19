@@ -275,7 +275,7 @@ def patch_html(source: str) -> str:
             raise RuntimeError("Could not locate the game loop for combat visual pass")
         source = source.replace(anchor, VISUAL_JS + "\n" + anchor, 1)
 
-    if "FIELD OPS E2E TEST BRIDGE" not in source:
+    if "window.__FIELD_OPS_E2E__" not in source:
         anchor = "function loop(t){"
         if anchor not in source:
             raise RuntimeError("Could not locate the game loop for test hooks")
@@ -304,6 +304,7 @@ def main() -> None:
     assert "FIELD OPS MOBILE DUAL-STICK INPUT" in check
     assert "FIELD OPS COMBAT VISUAL PASS" in check
     assert "FIELD OPS E2E TEST BRIDGE" in check
+    assert "window.__FIELD_OPS_E2E__" in check
     print(f"Mobile game build verified: {len(patched)} HTML chars; {len(rebuilt)} base64 chars; {len(PARTS)} chunks")
 
 
