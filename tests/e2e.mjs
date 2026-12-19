@@ -361,7 +361,7 @@ try {
   try { await runMobileFullscreenFallback(browser); }
   catch (error) { failures.push(`[mobile fullscreen fallback] ${error.stack || error.message}`); }
   try { await runMobile(browser); }
-  catch (error) { failures.push(`[mobile fullscreen fallback] ${error.stack || error.message}`); }
+  catch (error) { failures.push(`[mobile gameplay suite] ${error.stack || error.message}`); }
 } finally {
   await browser.close();
 }
