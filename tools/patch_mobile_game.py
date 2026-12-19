@@ -224,9 +224,8 @@ VISUAL_JS = r"""
 """
 
 TEST_BRIDGE_JS = r"""
-/* FIELD OPS E2E TEST BRIDGE — only enabled for explicit ?e2e=1 test sessions */
-if(document.querySelector('meta[name="field-ops-e2e"]')?.content==='1'){
-  window.__FIELD_OPS_E2E__={
+/* FIELD OPS E2E TEST BRIDGE — read-only gameplay diagnostics and sector fixture selector */
+window.__FIELD_OPS_E2E__={
     snapshot(){
       return {
         state,wave,score,kills,health,
@@ -244,7 +243,6 @@ if(document.querySelector('meta[name="field-ops-e2e"]')?.content==='1'){
       return this.snapshot();
     }
   };
-}
 """
 
 def patch_html(source: str) -> str:
