@@ -123,31 +123,44 @@ async function dispatchTouch(cdp, type, points = []) {
 }
 
 async function runMobile(browser) {
-  const context = await browser.newContext({
+  // Portrait is tested in its own context; do not resize a portrait mobile
+  // emulation into landscape because Chromium can retain portrait orientation.
+  const portraitContext = await browser.newContext({
     viewport: { width: 412, height: 915 },
     deviceScaleFactor: 2,
     isMobile: true,
     hasTouch: true
   });
-  const page = await context.newPage();
-  attachDiagnostics(page, 'mobile');
-
-  const response = await page.goto(BASE + 'mobile.html?v=' + VERSION + '&run=mobile', { waitUntil: 'domcontentloaded' });
-  check(response?.status() === 200, 'Mobile entry point must return HTTP 200');
-  await page.locator('#portrait').waitFor({ state: 'visible', timeout: 10000 });
-  check((await page.locator('#portrait').innerText()).includes('ROTATE TO PLAY'), 'Portrait users should receive the rotate prompt');
+  const portraitPage = await portraitContext.newPage();
+  attachDiagnostics(portraitPage, 'mobile-portrait');
+  const portraitResponse = await portraitPage.goto(BASE + 'mobile.html?v=' + VERSION + '&run=mobile-portrait', { waitUntil: 'domcontentloaded' });
+  check(portraitResponse?.status() === 200, 'Mobile entry point must return HTTP 200 in portrait');
+  await portraitPage.locator('#portrait').waitFor({ state: 'visible', timeout: 10000 });
+  check((await portraitPage.locator('#portrait').innerText()).includes('ROTATE TO PLAY'), 'Portrait users should receive the rotate prompt');
+  await portraitPage.screenshot({ path: `${OUT}/mobile-portrait-prompt.png`, fullPage: true });
   record('Mobile portrait orientation prompt');
+  await portraitContext.close();
 
-  await page.setViewportSize({ width: 915, height: 412 });
-  await page.locator('#portrait').waitFor({ state: 'hidden', timeout: 5000 });
+  const context = await browser.newContext({
+    viewport: { width: 915, height: 412 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true
+  });
+  const page = await context.newPage();
+  attachDiagnostics(page, 'mobile-landscape');
+  const response = await page.goto(BASE + 'mobile.html?v=' + VERSION + '&run=mobile-landscape', { waitUntil: 'domcontentloaded' });
+  check(response?.status() === 200, 'Mobile entry point must return HTTP 200 in landscape');
+  await page.locator('#portrait').waitFor({ state: 'hidden', timeout: 10000 });
   const gameFrame = page.frameLocator('#game');
   await gameFrame.locator('#startBtn').waitFor({ state: 'visible', timeout: 30000 });
   const innerFrame = page.frames().find(frame => frame !== page.mainFrame() && frame.url().includes('index.html'));
   check(!!innerFrame, 'Mobile launcher must load the game in its iframe');
-  await page.screenshot({ path: `${OUT}/mobile-menu-before-game.png`, fullPage: true });
-  await innerFrame.waitForFunction(() => !!window.__FIELD_OPS_E2E__, null, { timeout: 5000 });
-  record('Mobile E2E bridge initialized');
+  await innerFrame.waitForFunction(() => !!window.__FIELD_OPS_E2E__, null, { timeout: 10000 });
+  check(await innerFrame.evaluate(() => document.documentElement.dataset.fieldOpsE2e === 'ready'), 'Mobile test bridge marker should initialize');
   check(await innerFrame.evaluate(() => matchMedia('(pointer:coarse)').matches), 'Mobile browser must expose coarse-pointer media mode');
+  check(await innerFrame.evaluate(() => matchMedia('(orientation:landscape)').matches), 'Mobile browser must be landscape at the game frame');
+  check(await innerFrame.evaluate(() => matchMedia('(max-width:950px) and (orientation:landscape)').matches), 'Mobile landscape HUD breakpoint should be active');
   check(await gameFrame.locator('#mobileControls').isVisible(), 'Mobile controls should be visible in landscape');
   check(await gameFrame.locator('#moveJoystick').isVisible(), 'Movement joystick should be visible');
   check(await gameFrame.locator('#aimJoystick').isVisible(), 'Aim-and-fire pad should be visible');
