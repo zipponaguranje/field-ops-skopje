@@ -235,7 +235,14 @@ window.__FIELD_OPS_E2E__={
         shotsFired,enemies:foes.length,remaining:spawnLeft,
         sectorIndex:levelIndex,sector:currentLevel().short,
         activeObjects:envObjects.filter(o=>o.active).length,
+        usedObjects:envObjects.filter(o=>o.used).length,
+        objectTypes:envObjects.map(o=>o.type),
+        enemyCount:foes.length,
+        supplies,
+        dropsCount:drops.length,
+        message:envMessage,
         perks:progression.perks.length,
+        terrain:player?terrainInfoAt(player.x,player.y):null,
         canvas:{width:canvas.width,height:canvas.height}
       };
     },
@@ -243,7 +250,26 @@ window.__FIELD_OPS_E2E__={
       if(!Number.isInteger(index)||index<0||index>=LEVELS.length)throw new RangeError('Invalid sector index');
       wave=index+1;setLevelMap();updateHUD();updateCoords();
       return this.snapshot();
-    }
+    },
+    teleportPlayer(x,y){
+      if(!player)throw new Error('Player is not initialized');
+      player.x=clamp(x,player.r+3,W-player.r-3);
+      player.y=clamp(y,player.r+3,H-player.r-3);
+      updateCoords();updateTerrainUI();updateInteractionUI();
+      return this.snapshot();
+    },
+    interactAt(x,y){
+      this.teleportPlayer(x,y);
+      interactEnvironment();
+      return this.snapshot();
+    },
+    damageObject(type,amount=5,index=0){
+      const matches=envObjects.filter(o=>o.active&&o.type===type);
+      if(!matches[index])throw new Error('No active '+type+' object at index '+index);
+      damageEnvironment(matches[index],amount);
+      return this.snapshot();
+    },
+    terrainAt(x,y){return terrainInfoAt(x,y)}
   };
 """
 
