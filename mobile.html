@@ -41,6 +41,7 @@ button{margin-top:22px;border:1px solid #d7c28f;background:linear-gradient(180de
 <div id="hint">FIELD OPS · SKOPJE CAMPAIGN</div>
 <script>
 const game=document.getElementById('game');
+if(new URLSearchParams(location.search).get('e2e')==='1'){const testUrl=new URL(game.src);testUrl.searchParams.set('e2e','1');game.src=testUrl.href;}
 document.getElementById('fullscreen').addEventListener('click',async()=>{
   try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();}
   catch(e){}
