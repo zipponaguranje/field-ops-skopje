@@ -226,6 +226,7 @@ VISUAL_JS = r"""
 
 TEST_BRIDGE_JS = r"""
 /* FIELD OPS E2E TEST BRIDGE — read-only gameplay diagnostics and sector fixture selector */
+document.documentElement.dataset.fieldOpsE2e='ready';
 window.__FIELD_OPS_E2E__={
     snapshot(){
       return {
