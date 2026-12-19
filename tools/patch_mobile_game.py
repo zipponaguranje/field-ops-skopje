@@ -277,9 +277,9 @@ def patch_html(source: str) -> str:
         source = source.replace(anchor, VISUAL_JS + "\n" + anchor, 1)
 
     if "window.__FIELD_OPS_E2E__" not in source:
-        anchor = "requestAnimationFrame(loop);"
+        anchor = "reset();state='menu';"
         if anchor not in source:
-            raise RuntimeError("Could not locate the game loop start for test hooks")
+            raise RuntimeError("Could not locate game initialization for test hooks")
         source = source.replace(anchor, TEST_BRIDGE_JS + "\n" + anchor, 1)
 
     return source
