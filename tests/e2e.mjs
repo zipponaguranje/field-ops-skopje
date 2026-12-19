@@ -150,6 +150,36 @@ async function runDesktop(browser) {
   await context.close();
 }
 
+async function runMobileFullscreenFallback(browser) {
+  const context = await browser.newContext({
+    viewport: { width: 915, height: 412 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true
+  });
+  await context.addInitScript(() => {
+    Object.defineProperty(HTMLElement.prototype, 'requestFullscreen', { configurable: true, value: undefined });
+    Object.defineProperty(HTMLElement.prototype, 'webkitRequestFullscreen', { configurable: true, value: undefined });
+    Object.defineProperty(Document.prototype, 'exitFullscreen', { configurable: true, value: undefined });
+    Object.defineProperty(Document.prototype, 'webkitExitFullscreen', { configurable: true, value: undefined });
+  });
+  const page = await context.newPage();
+  attachDiagnostics(page, 'mobile-fullscreen-fallback');
+  const response = await page.goto(BASE + 'mobile.html?v=' + VERSION + '&run=mobile-fallback', { waitUntil: 'domcontentloaded' });
+  check(response?.status() === 200, 'Mobile fallback page must return HTTP 200');
+  const gameFrame = page.frameLocator('#game');
+  await gameFrame.locator('#fullBtn').waitFor({ state: 'visible', timeout: 30000 });
+  await gameFrame.locator('#fullBtn').click();
+  check(await page.locator('body').evaluate(el => el.classList.contains('immersive-fallback')), 'Unsupported mobile browsers should activate expanded-view fallback');
+  check(await page.locator('#fullscreenStatus').isVisible(), 'Unsupported mobile browsers should show an explanatory fullscreen status');
+  check((await page.locator('#fullscreenStatus').innerText()).toLowerCase().includes('not supported'), 'Fallback should explicitly explain that native fullscreen is unsupported');
+  record('Mobile unsupported-browser fullscreen fallback');
+  await gameFrame.locator('#fullBtn').click();
+  check(!(await page.locator('body').evaluate(el => el.classList.contains('immersive-fallback'))), 'The fallback view should toggle off with the same game button');
+  record('Mobile expanded-view fallback toggle');
+  await context.close();
+}
+
 async function dispatchTouch(cdp, type, points = []) {
   await cdp.send('Input.dispatchTouchEvent', {
     type,
@@ -181,6 +211,13 @@ async function runMobile(browser) {
   check((await portraitPage.locator('#portrait').innerText()).includes('ROTATE TO PLAY'), 'Portrait users should receive the rotate prompt');
   await portraitPage.screenshot({ path: `${OUT}/mobile-portrait-prompt.png`, fullPage: true });
   record('Mobile portrait orientation prompt');
+
+  await portraitPage.locator('#fullscreen').click();
+  await portraitPage.waitForFunction(() => document.fullscreenElement === document.documentElement, null, { timeout: 5000 });
+  record('Mobile portrait launcher enters top-level fullscreen');
+  await portraitPage.keyboard.press('Escape');
+  await portraitPage.waitForFunction(() => !document.fullscreenElement, null, { timeout: 5000 });
+  record('Mobile portrait fullscreen exits cleanly');
   await portraitContext.close();
 
   const context = await browser.newContext({
@@ -272,10 +309,12 @@ async function runMobile(browser) {
   record('All five sectors accessible on mobile');
 
   await gameFrame.locator('#fullBtn').click();
-  await innerFrame.waitForFunction(() => !!document.fullscreenElement, null, { timeout: 5000 });
+  await page.waitForFunction(() => document.fullscreenElement === document.documentElement, null, { timeout: 5000 });
+  check(await innerFrame.evaluate(() => !document.fullscreenElement), 'Mobile fullscreen should be owned by the top-level launcher, not only the child iframe');
+  await page.screenshot({ path: `${OUT}/mobile-fullscreen.png`, fullPage: true });
   await gameFrame.locator('#fullBtn').click();
-  await innerFrame.waitForFunction(() => !document.fullscreenElement, null, { timeout: 5000 });
-  record('Mobile fullscreen enter and exit');
+  await page.waitForFunction(() => !document.fullscreenElement, null, { timeout: 5000 });
+  record('Mobile in-game button enters and exits top-level fullscreen');
 
   check(await innerFrame.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'Mobile game should not overflow horizontally');
   check(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'Mobile launcher should not overflow horizontally');
@@ -289,6 +328,8 @@ try {
   catch (error) { failures.push(`[desktop suite] ${error.stack || error.message}`); }
   try { await runMobile(browser); }
   catch (error) { failures.push(`[mobile suite] ${error.stack || error.message}`); }
+  try { await runMobileFullscreenFallback(browser); }
+  catch (error) { failures.push(`[mobile fullscreen fallback] ${error.stack || error.message}`); }
 } finally {
   await browser.close();
 }
