@@ -28,7 +28,7 @@ button{margin-top:22px;border:1px solid #d7c28f;background:linear-gradient(180de
 </style>
 </head>
 <body>
-<iframe id="game" src="./index.html?v=20261219-mobile3" title="Field Ops Skopje campaign" allow="fullscreen; autoplay" allowfullscreen></iframe>
+<iframe id="game" title="Field Ops Skopje campaign" allow="fullscreen; autoplay" allowfullscreen></iframe>
 <div id="portrait" role="status" aria-live="polite">
   <div class="panel">
     <div class="brand">FIELD OPS / SKOPJE</div>
@@ -41,7 +41,8 @@ button{margin-top:22px;border:1px solid #d7c28f;background:linear-gradient(180de
 <div id="hint">FIELD OPS · SKOPJE CAMPAIGN</div>
 <script>
 const game=document.getElementById('game');
-if(new URLSearchParams(location.search).get('e2e')==='1'){const testUrl=new URL(game.src);testUrl.searchParams.set('e2e','1');game.src=testUrl.href;}
+const gameUrl=new URL('./index.html?v=20261219-mobile4',location.href);
+game.src=gameUrl.href;
 document.getElementById('fullscreen').addEventListener('click',async()=>{
   try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();}
   catch(e){}
