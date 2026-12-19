@@ -99,6 +99,7 @@ jobs:
       - name: Run desktop and mobile end-to-end tests
         env:
           SITE_BASE_URL: ${{ steps.deployment.outputs.page_url }}
+          SITE_BUILD_VERSION: ${{ github.sha }}
         run: node tests/e2e.mjs
       - name: Upload browser test screenshots
         if: always()
