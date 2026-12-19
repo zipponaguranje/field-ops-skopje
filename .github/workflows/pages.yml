@@ -85,6 +85,8 @@ jobs:
               raise RuntimeError("Mobile launcher does not contain the portrait-orientation prompt")
           if "__FIELD_OPS_TOGGLE_FULLSCREEN" not in data["mobile.html"]:
               raise RuntimeError("Mobile launcher is missing the shared top-level fullscreen controller")
+          if 'id="fullscreenToggle"' not in data["mobile.html"]:
+              raise RuntimeError("Mobile launcher is missing the landscape fullscreen button")
           if 'allow="fullscreen; autoplay" allowfullscreen' not in data["mobile.html"]:
               raise RuntimeError("Mobile game iframe is missing fullscreen permission delegation")
           print("PASS: desktop entry, mobile entry, all 13 data chunks, gzip payload, mobile HUD and touch controls.")
