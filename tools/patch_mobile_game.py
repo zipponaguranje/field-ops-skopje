@@ -90,6 +90,7 @@ MOBILE_CSS = r"""
   #overlay .menu-dialog{padding:10px 12px}
   #overlay .menu-dialog h1{font-size:20px}
 }
+@media (orientation:landscape) and (pointer:coarse){#fullBtn{display:none!important}}
 @media(pointer:fine){#mobileControls{display:none!important}}
 """
 
