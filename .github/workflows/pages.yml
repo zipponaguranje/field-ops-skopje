@@ -51,6 +51,7 @@ jobs:
           import base64, gzip, os, urllib.request
           from urllib.error import HTTPError
           base = os.environ["PAGE_URL"].rstrip("/") + "/"
+          version = os.environ["GITHUB_SHA"][:12]
           files = [
               "index.html", "mobile.html", ".nojekyll",
               "assets/field-ops-html/part-01.b64", "assets/field-ops-html/part-02.b64",
@@ -63,7 +64,7 @@ jobs:
           ]
           data = {}
           for path in files:
-              url = base + path
+              url = base + path + "?v=" + version
               with urllib.request.urlopen(url, timeout=30) as response:
                   body = response.read()
                   if response.status != 200:
@@ -76,7 +77,7 @@ jobs:
               "part-06d.b64", "part-06e.b64", "part-07.b64", "part-08.b64"
           ])
           game = gzip.decompress(base64.b64decode(encoded, validate=True)).decode("utf-8")
-          required = ["FIELD OPS MOBILE COMMAND HUD", 'id="mobileControls"', "FIELD OPS MOBILE DUAL-STICK INPUT"]
+          required = ["FIELD OPS MOBILE COMMAND HUD", 'id="mobileControls"', "FIELD OPS MOBILE DUAL-STICK INPUT", "window.__FIELD_OPS_E2E__"]
           missing = [item for item in required if item not in game]
           if missing:
               raise RuntimeError("Published game payload is missing: " + ", ".join(missing))
