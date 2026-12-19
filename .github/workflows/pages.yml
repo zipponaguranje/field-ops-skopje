@@ -43,3 +43,44 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify published game endpoints and mobile payload
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          python - <<'PY'
+          import base64, gzip, os, urllib.request
+          from urllib.error import HTTPError
+          base = os.environ["PAGE_URL"].rstrip("/") + "/"
+          files = [
+              "index.html", "mobile.html", ".nojekyll",
+              "assets/field-ops-html/part-01.b64", "assets/field-ops-html/part-02.b64",
+              "assets/field-ops-html/part-03.b64", "assets/field-ops-html/part-04.b64",
+              "assets/field-ops-html/part-05.b64", "assets/field-ops-html/part-06.b64",
+              "assets/field-ops-html/part-06b.b64", "assets/field-ops-html/part-06c.b64",
+              "assets/field-ops-html/part-06cc.b64", "assets/field-ops-html/part-06d.b64",
+              "assets/field-ops-html/part-06e.b64", "assets/field-ops-html/part-07.b64",
+              "assets/field-ops-html/part-08.b64",
+          ]
+          data = {}
+          for path in files:
+              url = base + path
+              with urllib.request.urlopen(url, timeout=30) as response:
+                  body = response.read()
+                  if response.status != 200:
+                      raise RuntimeError(f"{path}: HTTP {response.status}")
+                  data[path] = body.decode("ascii") if path.endswith(".b64") else body.decode("utf-8", "replace")
+              print(f"HTTP 200  {path}")
+          encoded = "".join(data[f"assets/field-ops-html/{n}"] for n in [
+              "part-01.b64", "part-02.b64", "part-03.b64", "part-04.b64", "part-05.b64",
+              "part-06.b64", "part-06b.b64", "part-06c.b64", "part-06cc.b64",
+              "part-06d.b64", "part-06e.b64", "part-07.b64", "part-08.b64"
+          ])
+          game = gzip.decompress(base64.b64decode(encoded, validate=True)).decode("utf-8")
+          required = ["FIELD OPS MOBILE COMMAND HUD", 'id="mobileControls"', "FIELD OPS MOBILE DUAL-STICK INPUT"]
+          missing = [item for item in required if item not in game]
+          if missing:
+              raise RuntimeError("Published game payload is missing: " + ", ".join(missing))
+          if "ROTATE TO PLAY" not in data["mobile.html"]:
+              raise RuntimeError("Mobile launcher does not contain the portrait-orientation prompt")
+          print("PASS: desktop entry, mobile entry, all 13 data chunks, gzip payload, mobile HUD and touch controls.")
+          PY
