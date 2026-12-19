@@ -158,6 +158,29 @@ async function runDesktop(browser) {
   await context.close();
 }
 
+async function runMobileLandscapeFullscreen(browser) {
+  const context = await browser.newContext({
+    viewport: { width: 915, height: 412 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true
+  });
+  const page = await context.newPage();
+  attachDiagnostics(page, 'mobile-fullscreen-native');
+  const response = await page.goto(BASE + 'mobile.html?v=' + VERSION + '&run=mobile-fullscreen', { waitUntil: 'domcontentloaded' });
+  check(response?.status() === 200, 'Mobile fullscreen page must return HTTP 200');
+  await page.locator('#portrait').waitFor({ state: 'hidden', timeout: 10000 });
+  await page.locator('#fullscreenToggle').waitFor({ state: 'visible', timeout: 10000 });
+  await page.locator('#fullscreenToggle').click();
+  await page.waitForFunction(() => document.fullscreenElement === document.documentElement, null, { timeout: 5000 });
+  record('Landscape mobile fullscreen enters on the top-level page');
+  await page.screenshot({ path: `${OUT}/mobile-fullscreen-top-level.png`, fullPage: true });
+  await page.locator('#fullscreenToggle').click();
+  await page.waitForFunction(() => !document.fullscreenElement, null, { timeout: 5000 });
+  record('Landscape mobile fullscreen exits from the top-level page');
+  await context.close();
+}
+
 async function runMobileFullscreenFallback(browser) {
   const context = await browser.newContext({
     viewport: { width: 915, height: 412 },
@@ -333,9 +356,11 @@ const browser = await chromium.launch({ headless: true });
 try {
   try { await runDesktop(browser); }
   catch (error) { failures.push(`[desktop suite] ${error.stack || error.message}`); }
-  try { await runMobile(browser); }
-  catch (error) { failures.push(`[mobile suite] ${error.stack || error.message}`); }
+  try { await runMobileLandscapeFullscreen(browser); }
+  catch (error) { failures.push(`[mobile native fullscreen] ${error.stack || error.message}`); }
   try { await runMobileFullscreenFallback(browser); }
+  catch (error) { failures.push(`[mobile fullscreen fallback] ${error.stack || error.message}`); }
+  try { await runMobile(browser); }
   catch (error) { failures.push(`[mobile fullscreen fallback] ${error.stack || error.message}`); }
 } finally {
   await browser.close();
