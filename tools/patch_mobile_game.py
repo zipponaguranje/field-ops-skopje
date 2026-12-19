@@ -29,7 +29,7 @@ MOBILE_CSS = r"""
 .mobile-move{flex-direction:column;gap:5px}
 .mobile-joystick,.mobile-aim{position:relative;width:116px;height:116px;border-radius:50%;border:1px solid #d7c28f88;background:radial-gradient(circle,#c9b68118 0 38%,#06100d99 39% 100%);box-shadow:0 9px 28px #0008,inset 0 0 0 7px #ffffff08;touch-action:none;pointer-events:auto}
 .mobile-joystick:before,.mobile-aim:before{content:"";position:absolute;inset:16px;border:1px dashed #d7c28f55;border-radius:50%}
-.mobile-stick{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:1px solid #f0dfb4;background:linear-gradient(145deg,#b9c39c,#566b57);box-shadow:0 4px 15px #0009,inset 0 1px #ffffff88;pointer-events:none}
+.mobile-stick{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:0;transform:translate(-50%,-50%);border-radius:50%;border:1px solid #f0dfb4;background:linear-gradient(145deg,#b9c39c,#566b57);box-shadow:0 4px 15px #0009,inset 0 1px #ffffff88;pointer-events:none}
 .mobile-caption{font-size:8px;font-weight:900;letter-spacing:.2em;color:#e3d4ae;text-shadow:0 2px 6px #000;text-align:center}
 .mobile-fight{gap:10px}
 .mobile-aim{width:112px;height:112px;display:flex;align-items:center;justify-content:center;color:#f2e8ce;font-size:9px;line-height:1.4;font-weight:900;letter-spacing:.1em;text-align:center;text-shadow:0 2px 5px #000}
@@ -82,7 +82,7 @@ MOBILE_CSS = r"""
   #mobileControls{padding-left:9px;padding-right:9px;padding-bottom:6px}
   .mobile-joystick{width:96px;height:96px}
   .mobile-aim{width:96px;height:96px}
-  .mobile-stick{width:38px;height:38px;margin:-19px 0 0 -19px}
+  .mobile-stick{width:38px;height:38px;margin:0}
   .mobile-actions{grid-template-columns:repeat(3,36px);gap:4px}
   .mobile-actions button{height:36px;font-size:7px}
   .mobile-fight{gap:6px}
