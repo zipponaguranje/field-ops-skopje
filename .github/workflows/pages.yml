@@ -25,6 +25,8 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+      - name: Build responsive mobile game payload
+        run: python tools/patch_mobile_game.py
       - name: Verify site entry points and game data
         run: |
           test -f index.html
