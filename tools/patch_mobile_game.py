@@ -10,6 +10,7 @@ from __future__ import annotations
 import base64
 import gzip
 import math
+import os
 import re
 from pathlib import Path
 
@@ -296,6 +297,16 @@ def main() -> None:
         chunk = rebuilt[index * chunk_size:(index + 1) * chunk_size]
         (ASSET_DIR / name).write_text(chunk, encoding="ascii")
 
+    # Give every deployment a distinct asset URL so GitHub Pages/CDN caches
+    # cannot keep serving the previous compressed game bundle.
+    build_version = os.environ.get("GITHUB_SHA", "local")[:12]
+    for relative_path in ("index.html", "mobile.html"):
+        page_path = ROOT / relative_path
+        page_source = page_path.read_text(encoding="utf-8")
+        if "__BUILD_VERSION__" not in page_source:
+            raise RuntimeError(f"{relative_path} is missing the build-version placeholder")
+        page_path.write_text(page_source.replace("__BUILD_VERSION__", build_version), encoding="utf-8")
+
     # Fail the build rather than publishing an incomplete or corrupt payload.
     joined = "".join((ASSET_DIR / name).read_text(encoding="ascii") for name in PARTS)
     check = gzip.decompress(base64.b64decode(joined, validate=True)).decode("utf-8")
@@ -305,7 +316,8 @@ def main() -> None:
     assert "FIELD OPS COMBAT VISUAL PASS" in check
     assert "FIELD OPS E2E TEST BRIDGE" in check
     assert "window.__FIELD_OPS_E2E__" in check
-    print(f"Mobile game build verified: {len(patched)} HTML chars; {len(rebuilt)} base64 chars; {len(PARTS)} chunks")
+    assert "window.__FIELD_OPS_E2E__" in check
+    print(f"Mobile game build verified: {len(patched)} HTML chars; {len(rebuilt)} base64 chars; {len(PARTS)} chunks; version {build_version}")
 
 
 if __name__ == "__main__":
