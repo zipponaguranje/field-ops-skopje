@@ -225,10 +225,10 @@ async function runMobile(browser) {
 
 const browser = await chromium.launch({ headless: true });
 try {
-  await runDesktop(browser);
-  await runMobile(browser);
-} catch (error) {
-  failures.push(error.stack || error.message);
+  try { await runDesktop(browser); }
+  catch (error) { failures.push(`[desktop suite] ${error.stack || error.message}`); }
+  try { await runMobile(browser); }
+  catch (error) { failures.push(`[mobile suite] ${error.stack || error.message}`); }
 } finally {
   await browser.close();
 }
