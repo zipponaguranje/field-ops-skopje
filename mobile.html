@@ -63,7 +63,7 @@ function showFullscreenStatus(message){
 }
 function syncFullscreenUI(){
   const active=isFullscreen();
-  document.body.classList.toggle('immersive-fallback',document.body.classList.contains('immersive-fallback')&&!active);
+  if(active)document.body.classList.remove('immersive-fallback');
   const label=active?'EXIT FULLSCREEN':
     document.body.classList.contains('immersive-fallback')?'EXIT EXPANDED VIEW':'ENTER FULLSCREEN';
   if(fullscreenButton)fullscreenButton.textContent=label;
