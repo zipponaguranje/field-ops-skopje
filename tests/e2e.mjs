@@ -4,6 +4,7 @@ import { chromium } from 'playwright';
 
 const BASE = (process.env.SITE_BASE_URL || 'https://zipponaguranje.github.io/field-ops-skopje/').replace(/\/$/, '') + '/';
 const OUT = 'test-results';
+const VERSION = process.env.SITE_BUILD_VERSION || 'local';
 await mkdir(OUT, { recursive: true });
 
 const failures = [];
@@ -38,7 +39,7 @@ async function runDesktop(browser) {
   const page = await context.newPage();
   attachDiagnostics(page, 'desktop');
 
-  const response = await page.goto(BASE + '?run=desktop', { waitUntil: 'domcontentloaded' });
+  const response = await page.goto(BASE + '?v=' + VERSION + '&run=desktop', { waitUntil: 'domcontentloaded' });
   check(response?.status() === 200, 'Desktop entry point must return HTTP 200');
   await page.locator('#startBtn').waitFor({ state: 'visible', timeout: 30000 });
   await page.screenshot({ path: `${OUT}/desktop-menu.png`, fullPage: true });
@@ -131,7 +132,7 @@ async function runMobile(browser) {
   const page = await context.newPage();
   attachDiagnostics(page, 'mobile');
 
-  const response = await page.goto(BASE + 'mobile.html?run=mobile', { waitUntil: 'domcontentloaded' });
+  const response = await page.goto(BASE + 'mobile.html?v=' + VERSION + '&run=mobile', { waitUntil: 'domcontentloaded' });
   check(response?.status() === 200, 'Mobile entry point must return HTTP 200');
   await page.locator('#portrait').waitFor({ state: 'visible', timeout: 10000 });
   check((await page.locator('#portrait').innerText()).includes('ROTATE TO PLAY'), 'Portrait users should receive the rotate prompt');
