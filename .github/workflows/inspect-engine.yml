@@ -1,0 +1,27 @@
+name: Temporary engine source inspection
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode canonical game source
+        run: |
+          python - <<'PY'
+          import base64, gzip
+          from pathlib import Path
+          names = ["part-01.b64","part-02.b64","part-03.b64","part-04.b64","part-05.b64","part-06.b64","part-06b.b64","part-06c.b64","part-06cc.b64","part-06d.b64","part-06e.b64","part-07.b64","part-08.b64"]
+          encoded = "".join((Path("assets/field-ops-html")/n).read_text().strip() for n in names)
+          Path("engine-inspect.html").write_bytes(gzip.decompress(base64.b64decode(encoded)))
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add engine-inspect.html
+          git commit -m "Temporary game engine inspection"
+          git push
