@@ -25,9 +25,10 @@
     "part-07.b64","part-08.b64"
   ];
   const base="assets/field-ops-html/";
+  const buildVersion="__BUILD_VERSION__";
   const message=document.getElementById("message");
   try{
-    const responses=await Promise.all(files.map(name=>fetch(base+name,{cache:"no-store"})));
+    const responses=await Promise.all(files.map(name=>fetch(base+name+"?v="+buildVersion,{cache:"no-store"})));
     const failed=responses.findIndex(response=>!response.ok);
     if(failed!==-1) throw new Error("Could not load game data segment "+(failed+1)+" (HTTP "+responses[failed].status+").");
     const encoded=(await Promise.all(responses.map(response=>response.text()))).join("").replace(/\s/g,"");
