@@ -251,7 +251,7 @@ def patch_html(source: str) -> str:
         anchor = "function loop(t){"
         if anchor not in source:
             raise RuntimeError("Could not locate the game loop for combat visual pass")
-        source = source.replace(anchor, VISUAL_JS + "\\n" + anchor, 1)
+        source = source.replace(anchor, VISUAL_JS + "\n" + anchor, 1)
 
     return source
 
