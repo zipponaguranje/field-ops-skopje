@@ -38,7 +38,7 @@ async function runDesktop(browser) {
   const page = await context.newPage();
   attachDiagnostics(page, 'desktop');
 
-  const response = await page.goto(BASE + '?e2e=1&run=desktop', { waitUntil: 'domcontentloaded' });
+  const response = await page.goto(BASE + '?run=desktop', { waitUntil: 'domcontentloaded' });
   check(response?.status() === 200, 'Desktop entry point must return HTTP 200');
   await page.locator('#startBtn').waitFor({ state: 'visible', timeout: 30000 });
   await page.waitForFunction(() => !!window.__FIELD_OPS_E2E__, null, { timeout: 30000 });
@@ -129,7 +129,7 @@ async function runMobile(browser) {
   const page = await context.newPage();
   attachDiagnostics(page, 'mobile');
 
-  const response = await page.goto(BASE + 'mobile.html?e2e=1&run=mobile', { waitUntil: 'domcontentloaded' });
+  const response = await page.goto(BASE + 'mobile.html?run=mobile', { waitUntil: 'domcontentloaded' });
   check(response?.status() === 200, 'Mobile entry point must return HTTP 200');
   await page.locator('#portrait').waitFor({ state: 'visible', timeout: 10000 });
   check((await page.locator('#portrait').innerText()).includes('ROTATE TO PLAY'), 'Portrait users should receive the rotate prompt');
