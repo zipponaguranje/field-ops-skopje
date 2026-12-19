@@ -58,6 +58,11 @@ async function runDesktop(browser) {
   check(state.activeObjects > 0, 'Interactive environment objects should be present');
   record('Desktop deploy and environment initialization', `${state.activeObjects} interactive objects`);
 
+  await wait(2300);
+  state = await getSnapshot(page);
+  check(state.enemyCount > 0 && state.firstEnemy, 'First wave should spawn a hostile unit after deployment');
+  record('Enemy wave spawning', `${state.enemyCount} hostile units active`);
+
   const startX = state.player.x;
   await page.keyboard.down('d');
   await wait(450);
@@ -89,12 +94,49 @@ async function runDesktop(browser) {
   record('Desktop pause and resume');
 
   const expectedSectors = ['STONE BRIDGE', 'KALE FORTRESS', 'VODNO RIDGE', 'OLD BAZAAR', 'MATKA CANYON'];
+  const devicePositions = [[470,485],[565,570],[625,205],[870,390],[585,135]];
+  const deviceMessages = ['BRIDGE ALARM','FORTRESS SIGNAL','CABLE WINCH','MARKET SHUTTERS','RESCUE WINCH'];
   for (let index = 0; index < expectedSectors.length; index++) {
     const sector = await page.evaluate(i => window.__FIELD_OPS_E2E__.selectSector(i), index);
     check(sector.sector === expectedSectors[index], `Sector ${index + 1} name mismatch: ${sector.sector}`);
     check(sector.activeObjects > 0, `Sector ${sector.sector} should build interactive objects`);
   }
   record('All five campaign sectors and their interactive environments', expectedSectors.join(' / '));
+
+  for (let index = 0; index < expectedSectors.length; index++) {
+    const before = await getSnapshot(page);
+    const after = await page.evaluate(({i,pos}) => {
+      window.__FIELD_OPS_E2E__.selectSector(i);
+      return window.__FIELD_OPS_E2E__.interactAt(pos[0],pos[1]);
+    }, {i:index,pos:devicePositions[index]});
+    check(after.usedObjects === 1, `${expectedSectors[index]} field device should be used`);
+    check(after.score > before.score && after.supplies === before.supplies + 1, `${expectedSectors[index]} device should award score and supplies`);
+    check(after.message.includes(deviceMessages[index]), `${expectedSectors[index]} device effect message missing: ${after.message}`);
+  }
+  record('All five sector field devices and their unique effects');
+
+  await page.evaluate(() => window.__FIELD_OPS_E2E__.selectSector(0));
+  const terrain = await page.evaluate(() => ({
+    river: window.__FIELD_OPS_E2E__.terrainAt(300,350),
+    bridge: window.__FIELD_OPS_E2E__.terrainAt(550,350)
+  }));
+  check(terrain.river.speed < terrain.bridge.speed, 'Stone Bridge should provide faster movement than Vardar shallows');
+  record('Terrain movement modifiers', `river ${terrain.river.speed}x / bridge ${terrain.bridge.speed}x`);
+
+  let beforeEnv = await getSnapshot(page);
+  let afterEnv = await page.evaluate(() => window.__FIELD_OPS_E2E__.interactAt(675,625));
+  check(afterEnv.supplies === beforeEnv.supplies + 1 && afterEnv.usedObjects === 1, 'Opening a supply cache should award a supply and consume the cache');
+  record('Supply cache interaction');
+
+  beforeEnv = await getSnapshot(page);
+  afterEnv = await page.evaluate(() => window.__FIELD_OPS_E2E__.damageObject('crate',3));
+  check(afterEnv.dropsCount === beforeEnv.dropsCount + 1, 'Destroying a crate should create a supply drop');
+  record('Destructible crate and supply drop');
+
+  afterEnv = await page.evaluate(() => window.__FIELD_OPS_E2E__.damageObject('barrel',2));
+  check(afterEnv.message.includes('FUEL DRUM DETONATED'), 'Destroying a fuel drum should trigger its explosion event');
+  record('Explosive fuel drum environment');
+
   await page.evaluate(() => window.__FIELD_OPS_E2E__.selectSector(0));
 
   await page.locator('#fullBtn').click();
