@@ -281,7 +281,7 @@ def patch_html(source: str) -> str:
         anchor = "function loop(t){"
         if anchor not in source:
             raise RuntimeError("Could not locate the game loop for test hooks")
-        source = source.replace(anchor, TEST_BRIDGE_JS + "\\n" + anchor, 1)
+        source = source.replace(anchor, TEST_BRIDGE_JS + "\n" + anchor, 1)
 
     return source
 
